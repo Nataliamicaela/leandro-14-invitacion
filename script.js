@@ -39,18 +39,14 @@
   if (rsvpLink && phone) {
     // Construir el corazón desde su punto Unicode evita problemas de codificación
     // en archivos editados o guardados con juegos de caracteres distintos.
-    const baseMessage = String(
-      config.whatsappMessage || 'Hola Dani, quiero confirmar mi asistencia al cumple de Lean'
-    )
-      .replace(/\uFFFD/g, '')
-      .replace(/[\u2764\uFE0F]+/gu, '')
-      .trim();
-    const heart = String.fromCodePoint(0x2764, 0xFE0F);
-    const completeMessage = `${baseMessage} ${heart}`;
+    const message = String(
+    config.whatsappMessage || 'Hola Dani, quiero confirmar mi asistencia al cumple de Lean!'
+    ).replace(/\uFFFD/g, '').trim();
+
     const whatsappUrl = new URL(`https://wa.me/${phone}`);
-    whatsappUrl.searchParams.set('text', completeMessage);
+    whatsappUrl.searchParams.set('text', message);
     rsvpLink.href = whatsappUrl.toString();
-  }
+    }
 
   // El botón principal solo desplaza a la sección de celebración.
   // La invitación ya no reproduce audio ni muestra controles de música.
