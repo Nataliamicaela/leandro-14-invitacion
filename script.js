@@ -37,24 +37,36 @@
   const rsvpLink = byId('rsvp-link');
   const phone = String(config.whatsappNumber || '').replace(/\D/g, '');
   if (rsvpLink && phone) {
-    // Construir el corazón desde su punto Unicode evita problemas de codificación
-    // en archivos editados o guardados con juegos de caracteres distintos.
     const message = String(
-    config.whatsappMessage || 'Hola Dani, quiero confirmar mi asistencia al cumple de Lean!'
+      config.whatsappMessage || 'Hola Dani, quiero confirmar mi asistencia al cumple de Lean!'
     ).replace(/\uFFFD/g, '').trim();
 
     const whatsappUrl = new URL(`https://wa.me/${phone}`);
     whatsappUrl.searchParams.set('text', message);
     rsvpLink.href = whatsappUrl.toString();
-    }
+  }
 
-  // El botón principal solo desplaza a la sección de celebración.
-  // La invitación ya no reproduce audio ni muestra controles de música.
+  // El botón Descubrir inicia la pista instrumental y conserva el desplazamiento.
   const discoverButton = byId('discover-invitation');
   const celebration = byId('celebracion');
+  let invitationAudio = null;
 
   if (discoverButton && celebration) {
     discoverButton.addEventListener('click', () => {
+      if (config.musicFile) {
+        if (!invitationAudio) {
+          invitationAudio = new Audio(config.musicFile);
+          invitationAudio.preload = 'auto';
+          invitationAudio.volume = 0.75;
+        }
+
+        if (invitationAudio.paused) {
+          invitationAudio.play().catch((error) => {
+            console.warn('No se pudo iniciar la reproducción:', error);
+          });
+        }
+      }
+
       celebration.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
