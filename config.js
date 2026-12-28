@@ -13,5 +13,5 @@ window.INVITATION_CONFIG = {
 
   // Número argentino en formato internacional para WhatsApp: 54 + 9 + 11 + número.
   whatsappNumber: '5491138677911',
-  whatsappMessage: 'Hola Dani, como estas? Quiero confirmar mi asistencia al cumple de Lean!',
+  whatsappMessage: 'Hola Dani, quiero confirmar mi asistencia al cumple de Lean!',
 };
