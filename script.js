@@ -37,8 +37,19 @@
   const rsvpLink = byId('rsvp-link');
   const phone = String(config.whatsappNumber || '').replace(/\D/g, '');
   if (rsvpLink && phone) {
-    const message = encodeURIComponent(config.whatsappMessage || '¡Hola! Quiero confirmar mi asistencia al cumpleaños de Leandro.');
-    rsvpLink.href = `https://wa.me/${phone}?text=${message}`;
+    // Construir el corazón desde su punto Unicode evita problemas de codificación
+    // en archivos editados o guardados con juegos de caracteres distintos.
+    const baseMessage = String(
+      config.whatsappMessage || 'Hola Dani, quiero confirmar mi asistencia al cumple de Lean'
+    )
+      .replace(/\uFFFD/g, '')
+      .replace(/[\u2764\uFE0F]+/gu, '')
+      .trim();
+    const heart = String.fromCodePoint(0x2764, 0xFE0F);
+    const completeMessage = `${baseMessage} ${heart}`;
+    const whatsappUrl = new URL(`https://wa.me/${phone}`);
+    whatsappUrl.searchParams.set('text', completeMessage);
+    rsvpLink.href = whatsappUrl.toString();
   }
 
   // El botón principal solo desplaza a la sección de celebración.
