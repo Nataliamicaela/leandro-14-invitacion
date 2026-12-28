@@ -46,28 +46,62 @@
     rsvpLink.href = whatsappUrl.toString();
   }
 
-  // El botón Descubrir inicia la pista instrumental y conserva el desplazamiento.
+  // Música: comienza al tocar Descubrir y puede pausarse/reanudarse desde el control flotante.
   const discoverButton = byId('discover-invitation');
   const celebration = byId('celebracion');
+  const musicToggle = byId('music-toggle');
+  const musicToggleLabel = byId('music-toggle-label');
   let invitationAudio = null;
+
+  const updateMusicControl = (isPlaying, hasEnded = false) => {
+    if (!musicToggle) return;
+    musicToggle.hidden = false;
+    musicToggle.setAttribute('aria-pressed', String(isPlaying));
+    const label = isPlaying ? 'Pausar música' : (hasEnded ? 'Reproducir música' : 'Reanudar música');
+    musicToggle.setAttribute('aria-label', label);
+    if (musicToggleLabel) musicToggleLabel.textContent = label;
+  };
+
+  const createInvitationAudio = () => {
+    if (invitationAudio || !config.musicFile) return;
+    invitationAudio = new Audio(config.musicFile);
+    invitationAudio.preload = 'auto';
+    invitationAudio.volume = 0.75;
+    invitationAudio.addEventListener('play', () => updateMusicControl(true));
+    invitationAudio.addEventListener('pause', () => {
+      if (!invitationAudio.ended) updateMusicControl(false);
+    });
+    invitationAudio.addEventListener('ended', () => updateMusicControl(false, true));
+  };
+
+  const playInvitationAudio = () => {
+    createInvitationAudio();
+    if (!invitationAudio) return;
+    if (invitationAudio.ended) invitationAudio.currentTime = 0;
+    invitationAudio.play().catch((error) => {
+      console.warn('No se pudo iniciar la reproducción:', error);
+    });
+  };
 
   if (discoverButton && celebration) {
     discoverButton.addEventListener('click', () => {
-      if (config.musicFile) {
-        if (!invitationAudio) {
-          invitationAudio = new Audio(config.musicFile);
-          invitationAudio.preload = 'auto';
-          invitationAudio.volume = 0.75;
-        }
-
-        if (invitationAudio.paused) {
-          invitationAudio.play().catch((error) => {
-            console.warn('No se pudo iniciar la reproducción:', error);
-          });
-        }
+      if (invitationAudio && invitationAudio.paused) {
+        playInvitationAudio();
+      } else if (!invitationAudio) {
+        playInvitationAudio();
       }
-
       celebration.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  if (musicToggle) {
+    musicToggle.addEventListener('click', () => {
+      if (!invitationAudio) return;
+      if (invitationAudio.paused) {
+        playInvitationAudio();
+      } else {
+        invitationAudio.pause();
+      }
     });
   }
 
