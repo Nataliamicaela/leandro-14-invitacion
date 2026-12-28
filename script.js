@@ -1,0 +1,80 @@
+(() => {
+  'use strict';
+
+  const config = window.INVITATION_CONFIG || {};
+  const byId = (id) => document.getElementById(id);
+  const setText = (id, value) => {
+    const element = byId(id);
+    if (element && value) element.textContent = value;
+  };
+  const setTextAll = (selector, value) => {
+    if (!value) return;
+    document.querySelectorAll(selector).forEach((element) => {
+      element.textContent = value;
+    });
+  };
+
+  const configuredTime = String(config.time || '13:00 a 20:00 hs');
+  const timeMatch = configuredTime.match(/(\d{1,2}:\d{2})\s*a\s*(\d{1,2}:\d{2})\s*(hs)?/i);
+  if (timeMatch) {
+    setText('event-time-start', timeMatch[1]);
+    setText('event-time-separator', 'A');
+    setText('event-time-end', timeMatch[2]);
+    setText('event-time-suffix', 'HS');
+    setTextAll('[data-mobile-time="start"]', timeMatch[1]);
+    setTextAll('[data-mobile-time="separator"]', 'A');
+    setTextAll('[data-mobile-time="end"]', timeMatch[2]);
+    setTextAll('[data-mobile-time="suffix"]', 'HS');
+  } else {
+    setText('event-time', configuredTime.toUpperCase());
+  }
+  setText('event-address', config.addressShort || 'Av. Guillermo Hudson 5723');
+  setText('hero-date', config.heroDate || 'SÁBADO 9 DE ENERO DE 2027');
+
+  const locationLink = byId('location-link');
+  if (locationLink && config.mapsUrl) locationLink.href = config.mapsUrl;
+
+  const rsvpLink = byId('rsvp-link');
+  const phone = String(config.whatsappNumber || '').replace(/\D/g, '');
+  if (rsvpLink && phone) {
+    const message = encodeURIComponent(config.whatsappMessage || '¡Hola! Quiero confirmar mi asistencia al cumpleaños de Leandro.');
+    rsvpLink.href = `https://wa.me/${phone}?text=${message}`;
+  }
+
+  // El botón principal solo desplaza a la sección de celebración.
+  // La invitación ya no reproduce audio ni muestra controles de música.
+  const discoverButton = byId('discover-invitation');
+  const celebration = byId('celebracion');
+
+  if (discoverButton && celebration) {
+    discoverButton.addEventListener('click', () => {
+      celebration.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  // Animaciones de aparición al desplazarse, respetando la preferencia de movimiento reducido.
+  const revealItems = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          currentObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14, rootMargin: '0px 0px -35px 0px' });
+    revealItems.forEach((item) => observer.observe(item));
+  } else {
+    revealItems.forEach((item) => item.classList.add('is-visible'));
+  }
+
+  // Navegación suave de los enlaces internos.
+  document.querySelectorAll('a[href^="#"]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const target = document.querySelector(link.getAttribute('href'));
+      if (!target) return;
+      event.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+})();
