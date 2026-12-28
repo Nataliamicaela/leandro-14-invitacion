@@ -11,8 +11,8 @@ window.INVITATION_CONFIG = {
   // Pista instrumental autorizada para la invitación.
   musicFile: 'assets/rosa-rosa-instrumental-final.mp3?v=2',
 
-  // Ruta directa hacia La Guillermina mediante sus coordenadas exactas.
-  mapsUrl: 'https://www.google.com/maps/dir/?api=1&destination=-34.8524179%2C-58.2270368&travelmode=driving',
+  // Abrir primero la ficha de La Guillermina (sin iniciar indicaciones automáticamente).
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=La+Guillermina+quinta%2C+Av.+Guillermo+Hudson+5723%2C+Ingeniero+Juan+Allan%2C+Buenos+Aires%2C+Argentina',
 
   // Número argentino en formato internacional para WhatsApp: 54 + 9 + 11 + número.
   whatsappNumber: '5491138677911',
